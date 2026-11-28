@@ -81,9 +81,15 @@
     }
   }
 
-  /* Server status colors - for status indicators (circles, cards, etc.) */
+  /* Server status colors - for status indicators (circles, cards, etc.).
+     Running is green, offline is red, starting/stopping amber. Crashed is
+     a deeper red than plain offline so a crash reads as more severe than
+     a server that is simply stopped; maintenance is orange, distinct from
+     both. These tokens power the bg-/text-server-status-* utilities. */
   --color-server-status-running: #22c55e;
   --color-server-status-offline: #ef4444;
+  --color-server-status-crashed: #dc2626;
+  --color-server-status-maintenance: #ea580c;
   --color-server-status-starting: #eab308;
   --color-server-status-stopping: #eab308;
 }
@@ -104,6 +110,14 @@
 
   .bg-server-status-stopping {
     background-color: var(--color-server-status-stopping);
+  }
+
+  .bg-server-status-crashed {
+    background-color: var(--color-server-status-crashed);
+  }
+
+  .bg-server-status-maintenance {
+    background-color: var(--color-server-status-maintenance);
   }
 
   .file-tree-drop-target {
@@ -284,7 +298,7 @@
 }
 
 :root[data-mantine-color-scheme='light'] {
-  --mantine-color-body: #f0eff0;
+  --mantine-color-body: #f2f2f4;
 
   /* Chart colors */
   --chart-grid-color: rgba(0, 0, 0, 0.09);

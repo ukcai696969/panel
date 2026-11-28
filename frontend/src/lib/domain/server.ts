@@ -1,3 +1,4 @@
+import type { MantineColor } from '@mantine/core';
 import { z } from 'zod';
 import { isAdmin } from '@/lib/auth/permissions.ts';
 import { formatSeconds } from '@/lib/format/time.ts';
@@ -70,6 +71,22 @@ export function formatAllocation(
       ? allocation.ipAlias || allocation.ip
       : `${allocation.ipAlias || allocation.ip}:${allocation.port}`
     : getTranslations().t('common.server.noAllocation', {});
+}
+
+/**
+ * Badge colour for a crash/offline/recovery alert kind. Crashed is red,
+ * an unexpected offline is orange (less severe than a crash, more severe
+ * than a plain stopped server), and recovered is green.
+ */
+export function serverAlertKindColor(kind: 'crashed' | 'offline' | 'recovered'): MantineColor {
+  switch (kind) {
+    case 'crashed':
+      return 'red';
+    case 'offline':
+      return 'orange';
+    case 'recovered':
+      return 'green';
+  }
 }
 
 export function statusToColor(status: z.infer<typeof serverPowerState> | undefined) {

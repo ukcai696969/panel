@@ -31,7 +31,22 @@ for (const [path, module] of Object.entries({ ...extensionModulesTs, ...extensio
   }
 }
 
+// Refined modern base theme (applies in both light and dark schemes, and
+// under every theme variant): consistent radius/typography, a single
+// primary colour, and clearer component defaults. The light/dark choice
+// itself stays with Mantine (`mantine-color-scheme-value` in localStorage,
+// painted pre-first-paint by themeBoot.js) — see the sidebar toggle.
 const baseTheme = {
+  primaryColor: 'blue',
+  primaryShade: 6,
+  defaultRadius: 'md',
+  focusRing: 'auto',
+  cursorType: 'pointer',
+  fontFamily: "'Helvetica', 'Arial', system-ui, sans-serif",
+  headings: {
+    fontFamily: "'Helvetica', 'Arial', system-ui, sans-serif",
+    fontWeight: '600',
+  },
   components: {
     InputWrapper: InputWrapper.extend({
       styles: (_theme, props) =>
@@ -46,6 +61,19 @@ const baseTheme = {
     Tooltip: Tooltip.extend({
       styles: { tooltip: { '--code-bg': 'color-mix(in srgb, currentColor 15%, transparent)' } },
     }),
+    Button: {
+      defaultProps: { radius: 'md' },
+    },
+    Badge: {
+      defaultProps: { radius: 'sm' },
+      styles: { root: { fontWeight: 600, letterSpacing: '0.01em' } },
+    },
+    Card: {
+      defaultProps: { radius: 'md', withBorder: true },
+    },
+    Progress: {
+      defaultProps: { radius: 'xl' },
+    },
   },
 };
 

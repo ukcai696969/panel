@@ -529,16 +529,42 @@ function Footer() {
               </NavLink>
             )}
 
-            <ActionIcon
-              variant='subtle'
-              className='shrink-0'
-              onClick={(e) => {
-                e.preventDefault();
-                openMenu(e.clientX, e.clientY);
-              }}
-            >
-              <FontAwesomeIcon icon={faEllipsisVertical} />
-            </ActionIcon>
+            <div className='flex items-center gap-1 shrink-0'>
+              {/* One-tap light/dark switch. This only changes the colour
+                  scheme; the choice is persisted by Mantine in localStorage
+                  (`mantine-color-scheme-value`) and repainted before the
+                  first paint by themeBoot.js, so it survives reloads. The
+                  full Theme menu (Auto / variant picker) is still in the
+                  menu opened by the button next to it. */}
+              <ActionIcon
+                variant='subtle'
+                aria-label={
+                  computedColorScheme === 'dark'
+                    ? t('elements.sidebar.button.themeLight', {})
+                    : t('elements.sidebar.button.themeDark', {})
+                }
+                title={
+                  computedColorScheme === 'dark'
+                    ? t('elements.sidebar.button.themeLight', {})
+                    : t('elements.sidebar.button.themeDark', {})
+                }
+                onClick={(e) => {
+                  e.preventDefault();
+                  changeTheme(e, computedColorScheme === 'dark' ? 'light' : 'dark');
+                }}
+              >
+                <FontAwesomeIcon icon={computedColorScheme === 'dark' ? faSun : faMoon} />
+              </ActionIcon>
+              <ActionIcon
+                variant='subtle'
+                onClick={(e) => {
+                  e.preventDefault();
+                  openMenu(e.clientX, e.clientY);
+                }}
+              >
+                <FontAwesomeIcon icon={faEllipsisVertical} />
+              </ActionIcon>
+            </div>
           </Card>
         )}
       </ContextMenu>

@@ -58,7 +58,11 @@ export default function NodeCapacityAlerts() {
 
   return (
     <TitleCard
-      title={t('pages.admin.home.tabs.overview.page.card.nodeCapacity', {})}
+      // Plain-English literals: the translation keys this card used to
+      // reference were never defined in translations.ts, and t() throws
+      // for a missing key, so the card crashed whenever a node went over
+      // 85% allocated. (Same literal-string precedent as AdminBilling.)
+      title='Node Capacity'
       icon={faTriangleExclamation}
       className='mt-4'
     >
@@ -70,12 +74,8 @@ export default function NodeCapacityAlerts() {
               {warnings.map((warning) => (
                 <Badge key={warning.resource} color='red' variant='light'>
                   {warning.resource === 'memory'
-                    ? t('pages.admin.home.tabs.overview.page.nodeCapacity.over85Memory', {
-                        percent: Math.round(warning.ratio * 100),
-                      })
-                    : t('pages.admin.home.tabs.overview.page.nodeCapacity.over85Disk', {
-                        percent: Math.round(warning.ratio * 100),
-                      })}
+                    ? `Memory ${Math.round(warning.ratio * 100)}% full`
+                    : `Disk ${Math.round(warning.ratio * 100)}% full`}
                 </Badge>
               ))}
             </div>
@@ -98,7 +98,7 @@ export default function NodeCapacityAlerts() {
       </div>
       <div className='flex gap-2 items-center mt-4 text-sm text-(--mantine-color-dimmed)'>
         <FontAwesomeIcon icon={faTriangleExclamation} />
-        {t('pages.admin.home.tabs.overview.page.nodeCapacity.hint', {})}
+        Nodes using 85% or more of their allocated RAM or disk are listed here.
       </div>
     </TitleCard>
   );

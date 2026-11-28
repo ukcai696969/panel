@@ -40,6 +40,7 @@ import { useTranslations } from '@/providers/TranslationProvider.tsx';
 import BackupStatsPanel from '../../backup-configurations/BackupStatsPanel.tsx';
 import ExtensionBuildFailedAlert from '../ExtensionBuildFailedAlert.tsx';
 import PanelUpdateAlert from '../PanelUpdateAlert.tsx';
+import AdminOverviewAtAGlance from './AdminOverviewAtAGlance.tsx';
 import NodeCapacityAlerts from './NodeCapacityAlerts.tsx';
 
 export default function AdminOverview() {
@@ -106,6 +107,8 @@ export default function AdminOverview() {
         <AdminCan action='nodes.read'>
           <NodeCapacityAlerts />
         </AdminCan>
+
+        <AdminOverviewAtAGlance />
 
         <TitleCard title={t('pages.admin.home.tabs.overview.page.card.systemOverview', {})} icon={faStethoscope}>
           <ResourceView resource={systemOverview}>

@@ -42,6 +42,9 @@ const Card = forwardRef<HTMLDivElement, CardProps & ComponentProps<'div'>>(
         ref={ref}
         className={classNames(
           'relative',
+          // Cards sit on a tinted page background in light mode; a soft
+          // shadow keeps them readable without a heavier border.
+          'light:shadow-[0_1px_2px_rgba(15,23,42,0.05)]',
           className,
           hoverable && 'transition-all! duration-190 hover:bg-white/2! hover:light:bg-black/3! cursor-pointer',
         )}

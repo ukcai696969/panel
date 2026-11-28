@@ -93,6 +93,28 @@ const BUILTIN_THEME_VARIANTS: ThemeVariantDefinition[] = [
     icon: faCircle,
     schemes: ['dark'],
   },
+  {
+    // Opt-in modern variant: indigo accent, roomier radius and bolder
+    // headings, on top of the refined base theme in main.tsx. Works in
+    // both light and dark schemes; 'standard' stays the default so
+    // nobody's look changes unless they pick this in the sidebar Theme menu.
+    id: 'modern',
+    // Literal label (not a translation key): adding a key would mean
+    // pushing the 400KB translations.ts through the connector, and the
+    // English default is fine here — other variants keep translated labels.
+    label: () => 'Modern',
+    icon: faPalette,
+    schemes: ['light', 'dark'],
+    mantineTheme: {
+      primaryColor: 'indigo',
+      primaryShade: 6,
+      defaultRadius: 'lg',
+      headings: {
+        fontFamily: "'Helvetica', 'Arial', system-ui, sans-serif",
+        fontWeight: '700',
+      },
+    },
+  },
 ];
 
 export function getThemeVariants(): ThemeVariantDefinition[] {
