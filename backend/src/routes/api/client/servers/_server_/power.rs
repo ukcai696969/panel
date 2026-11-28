@@ -68,7 +68,7 @@ mod post {
             match data.action {
                 wings_api::ServerPowerAction::Start => {
                     Server::get_event_emitter().emit(
-                        state.clone(),
+                        state.0.clone(),
                         ServerEvent::Started {
                             server: Box::new(server.0.clone()),
                         },
@@ -76,7 +76,7 @@ mod post {
                 }
                 wings_api::ServerPowerAction::Stop | wings_api::ServerPowerAction::Kill => {
                     Server::get_event_emitter().emit(
-                        state.clone(),
+                        state.0.clone(),
                         ServerEvent::Stopped {
                             server: Box::new(server.0.clone()),
                         },
@@ -84,13 +84,13 @@ mod post {
                 }
                 wings_api::ServerPowerAction::Restart => {
                     Server::get_event_emitter().emit(
-                        state.clone(),
+                        state.0.clone(),
                         ServerEvent::Stopped {
                             server: Box::new(server.0.clone()),
                         },
                     );
                     Server::get_event_emitter().emit(
-                        state.clone(),
+                        state.0.clone(),
                         ServerEvent::Started {
                             server: Box::new(server.0.clone()),
                         },

@@ -129,7 +129,7 @@ mod post {
         };
 
         User::get_event_emitter().emit(
-            state.clone(),
+            state.0.clone(),
             UserEvent::Created {
                 user: Box::new(user.clone()),
             },
