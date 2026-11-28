@@ -251,7 +251,7 @@ pub async fn route(
     let from = params.from.map(|dt| dt.naive_utc());
     let to = params.to.map(|dt| dt.naive_utc());
 
-    let mut rows = if params.activity_type == ActivityExportType::All {
+    let rows = if params.activity_type == ActivityExportType::All {
         let mut rows = Vec::new();
         for kind in [
             ActivityExportType::Admin,
