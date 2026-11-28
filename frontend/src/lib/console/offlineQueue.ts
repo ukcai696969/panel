@@ -56,14 +56,6 @@ export class OfflineActionQueue {
     }
   }
 
-  get snapshot(): OfflineQueuedItem[] {
-    return this.items;
-  }
-
-  get size(): number {
-    return this.items.length;
-  }
-
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => {

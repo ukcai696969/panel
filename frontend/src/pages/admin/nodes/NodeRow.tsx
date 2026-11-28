@@ -147,9 +147,12 @@ const NodeRow = forwardRef<HTMLTableRowElement, NodeRowProps>(function NodeRow(
           <span className='flex gap-2 items-center mt-1 flex-wrap'>
             {resourceWarnings.map((warning) => (
               <Badge key={warning.resource} color='red' variant='light'>
+                {/* Plain-English literals: these keys exist only in
+                    public/translations/en.json, not in translations.ts,
+                    and t() throws for a missing key. */}
                 {warning.resource === 'memory'
-                  ? t('common.node.deployment.over85Memory', { percent: Math.round(warning.ratio * 100) })
-                  : t('common.node.deployment.over85Disk', { percent: Math.round(warning.ratio * 100) })}
+                  ? `Over 85% RAM (${Math.round(warning.ratio * 100)}%)`
+                  : `Over 85% disk (${Math.round(warning.ratio * 100)}%)`}
               </Badge>
             ))}
           </span>

@@ -247,7 +247,6 @@ const routes: AdminRouteDefinition[] = [
     element: AdminWebhooks,
     permission: ['webhooks.*'],
     category: 'access',
-    category: 'access',
   },
 
   {

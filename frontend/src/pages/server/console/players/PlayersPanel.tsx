@@ -193,7 +193,12 @@ export default function PlayersPanel() {
         {!playersData && loading ? (
           <Spinner.Centered />
         ) : players.length === 0 ? (
-          <EmptyState icon={faUsers} title={t('pages.server.console.players.empty', {})} />
+          <EmptyState
+            icon={faUsers}
+            title={t('pages.server.console.players.empty', {})}
+            // EmptyState requires a description prop (tsc error without it).
+            description='Players will show up here once they join the server.'
+          />
         ) : (
           <Stack gap='xs'>
             {players.map((player) => (

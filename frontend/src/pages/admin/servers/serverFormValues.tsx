@@ -542,8 +542,12 @@ function buildServerAssignmentFields<T extends ServerEggAssignmentFormValues>(
     {
       type: 'switch',
       name: 'deployment.useSmartPick',
-      label: t('pages.admin.servers.tabs.general.page.form.deploymentSmartPick', {}),
-      description: t('pages.admin.servers.tabs.general.page.form.deploymentSmartPickDescription', {}),
+      // Plain-English literals: these keys exist only in
+      // public/translations/en.json, not in translations.ts, and t()
+      // throws for a missing key — this field is built on every render
+      // of the server form, so the t() calls crashed the whole page.
+      label: 'Auto-pick best node',
+      description: 'Pick the node with the most free RAM and disk instead of the randomised ranking.',
     },
     {
       type: 'number',

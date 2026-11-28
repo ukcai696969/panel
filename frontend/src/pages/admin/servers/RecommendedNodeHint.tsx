@@ -3,7 +3,6 @@ import getRecommendedNode from '@/api/admin/nodes/getRecommendedNode.ts';
 import Alert from '@/elements/feedback/Alert.tsx';
 import Spinner from '@/elements/feedback/Spinner.tsx';
 import { useResource } from '@/plugins/resource/useResource.ts';
-import { useTranslations } from '@/providers/TranslationProvider.tsx';
 
 interface RecommendedNodeHintProps {
   memory: number;
@@ -28,8 +27,6 @@ export default function RecommendedNodeHint({
   allowOverallocation,
   enabled,
 }: RecommendedNodeHintProps) {
-  const { t } = useTranslations();
-
   const queryKey = useMemo(
     () =>
       [
@@ -64,22 +61,16 @@ export default function RecommendedNodeHint({
     return null;
   }
 
+  // Plain-English literals: these keys exist only in
+  // public/translations/en.json, not in translations.ts, and t() throws
+  // for a missing key.
   if (!data.node) {
-    return (
-      <Alert>
-        {t('pages.admin.servers.tabs.general.page.alert.noRecommendedNode', {
-          reason: data.reason ?? '',
-        })}
-      </Alert>
-    );
+    return <Alert>No node in the selected locations can take this server: {data.reason ?? ''}</Alert>;
   }
 
   return (
     <Alert>
-      {t('pages.admin.servers.tabs.general.page.alert.recommendedNode', {
-        node: data.node.node.name,
-        reason: data.node.reason,
-      })}
+      Recommended node: {data.node.node.name} — {data.node.reason}
     </Alert>
   );
 }
