@@ -268,10 +268,6 @@ pub async fn route(
         fetch_rows(&state.database, params.activity_type, from, to).await?
     };
 
-    // `fetch_rows` returns newest-first per kind; keep that order for the
-    // single-kind case and for the merged `all` case above.
-    rows.sort_by(|a, b| b.created.cmp(&a.created));
-
     let row_count = rows.len();
 
     let (body, content_type, extension) = match params.format {

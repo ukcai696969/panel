@@ -471,7 +471,8 @@ async fn raise_node_resource_alert(
         node = %usage.node.uuid,
         resource = resource.as_str(),
         percent,
-        "node crossed 85% allocated {resource}",
+        "node crossed 85% allocated {}",
+        resource.as_str(),
     );
 }
 

@@ -9,7 +9,7 @@ mod get {
         GetState,
         models::{
             IntoAdminApiObject,
-            node::{AdminApiNode, Node},
+            node::AdminApiNode,
             node_recommendation,
             user::GetPermissionManager,
         },

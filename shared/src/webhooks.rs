@@ -895,7 +895,7 @@ mod tests {
 
         assert_eq!(
             signature,
-            "b0344c61d8db3853ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+            "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
         );
     }
 
