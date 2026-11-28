@@ -32,7 +32,7 @@
 
 use axum::http::StatusCode;
 use shared::models::{
-    ByUuid,
+    ByUuid, CreatableModel,
     server::Server,
     server_activity::{CreateServerActivityOptions, ServerActivity},
 };
@@ -59,7 +59,7 @@ pub async fn register(
             loop {
                 interval.tick().await;
 
-                if let Err(err) = restart_crashed_servers(state).await {
+                if let Err(err) = restart_crashed_servers(&state).await {
                     tracing::error!("restart-on-crash sweep failed: {err:#?}");
                 }
             }
@@ -215,7 +215,7 @@ async fn restart_crashed_server(state: &shared::State, server_uuid: uuid::Uuid) 
     let Some(resources) = resources.get(&server.uuid) else {
         return;
     };
-    if resources.state != wings_api::ServerState::Offline {
+    if !matches!(resources.state, wings_api::ServerState::Offline) {
         return;
     }
 
