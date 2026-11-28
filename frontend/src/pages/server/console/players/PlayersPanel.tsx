@@ -28,6 +28,12 @@ import QuickCommandBar from './QuickCommandBar.tsx';
 
 type PlayerAction = 'kick' | 'ban';
 
+type PlayerToastKey =
+  | 'pages.server.console.players.toast.kicked'
+  | 'pages.server.console.players.toast.banned'
+  | 'pages.server.console.players.toast.whitelistAdded'
+  | 'pages.server.console.players.toast.whitelistRemoved';
+
 /**
  * "Online players" panel for Minecraft / supported eggs, shown under the
  * console on the server console page.
@@ -104,7 +110,7 @@ export default function PlayersPanel() {
       });
   };
 
-  const runPlayerCommand = (command: string, toastKey: string, player: string) => {
+  const runPlayerCommand = (command: string, toastKey: PlayerToastKey, player: string) => {
     sendConsoleCommand(server.uuid, command)
       .then(() => {
         addToast(t(toastKey, { player }), 'success');

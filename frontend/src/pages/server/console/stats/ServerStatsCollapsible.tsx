@@ -33,7 +33,7 @@ export default function ServerStatsCollapsible() {
           className={classNames('text-(--mantine-color-dimmed) transition-transform', expanded && 'rotate-180')}
         />
       </button>
-      <Collapse in={expanded}>
+      <Collapse opened={expanded}>
         <div className='pt-3'>
           <ServerMetricTiles />
         </div>

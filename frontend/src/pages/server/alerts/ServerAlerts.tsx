@@ -321,17 +321,20 @@ export default function ServerAlerts() {
                           ? `Not subscribed to server.${kind}`
                           : undefined;
                       return (
-                        <Button
+                        <Tooltip
                           key={kind}
-                          variant='subtle'
-                          size='xs'
-                          disabled={disabledReason !== undefined || testingKey !== null}
-                          loading={testingKey === `${webhook.uuid}:${kind}`}
-                          title={disabledReason ?? `Send a test ${label.toLowerCase()} alert to this webhook`}
-                          onClick={() => { void doTest(webhook.uuid, webhook.name, kind); }}
+                          label={disabledReason ?? `Send a test ${label.toLowerCase()} alert to this webhook`}
                         >
-                          {t('common.button.test', {})} {label}
-                        </Button>
+                          <Button
+                            variant='subtle'
+                            size='xs'
+                            disabled={disabledReason !== undefined || testingKey !== null}
+                            loading={testingKey === `${webhook.uuid}:${kind}`}
+                            onClick={() => { void doTest(webhook.uuid, webhook.name, kind); }}
+                          >
+                            {t('common.button.test', {})} {label}
+                          </Button>
+                        </Tooltip>
                       );
                     })}
                   </div>

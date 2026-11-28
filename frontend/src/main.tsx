@@ -40,8 +40,8 @@ const baseTheme = {
   primaryColor: 'blue',
   primaryShade: 6,
   defaultRadius: 'md',
-  focusRing: 'auto',
-  cursorType: 'pointer',
+  focusRing: 'auto' as const,
+  cursorType: 'pointer' as const,
   fontFamily: "'Helvetica', 'Arial', system-ui, sans-serif",
   headings: {
     fontFamily: "'Helvetica', 'Arial', system-ui, sans-serif",
