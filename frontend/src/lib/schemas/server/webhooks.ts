@@ -28,6 +28,16 @@ export const serverWebhookCreateSchema = z.object({
 
 export const serverWebhookUpdateSchema = serverWebhookCreateSchema.partial();
 
+export const serverWebhookTestSchema = z.object({
+  kind: serverAlertKindSchema,
+});
+
+export const serverWebhookTestResultSchema = z.looseObject({
+  success: z.boolean(),
+  statusCode: z.number().nullable(),
+  error: z.string().nullable(),
+});
+
 export const serverWebhookCreateResponseSchema = z.object({
   webhook: serverWebhookSchema,
   // HMAC secret for generic webhooks, returned exactly once at

@@ -55,6 +55,10 @@ pub struct WebhookPayload {
     /// Last console lines at detection time (newest last), if the
     /// watcher could fetch them from Wings.
     pub console_lines: Vec<String>,
+    /// True for payloads sent by the per-server webhook test endpoint.
+    /// Real alerts always send `false`, so receivers can tell a test
+    /// apart from a real crash/outage.
+    pub test: bool,
 }
 
 impl WebhookPayload {
@@ -77,6 +81,33 @@ impl WebhookPayload {
                 .as_ref()
                 .map(|console| console.lines().map(str::to_string).collect())
                 .unwrap_or_default(),
+            test: false,
+        }
+    }
+
+    /// Test payload for the per-server webhook test endpoint: the same
+    /// shape as a real alert for `kind`, but marked as a test (see the
+    /// `test` field) and with no alert row behind it. The console line
+    /// states plainly that nothing crashed or went offline.
+    pub fn test_payload(server: &Server, kind: ServerAlertKind) -> Self {
+        Self {
+            event: match kind {
+                ServerAlertKind::Crashed => "server.crashed",
+                ServerAlertKind::Offline => "server.offline",
+                ServerAlertKind::Recovered => "server.recovered",
+            },
+            server_uuid: server.uuid,
+            server_uuid_short: format!("{:08x}", server.uuid_short),
+            server_name: server.name.to_string(),
+            detected_at: chrono::Utc::now(),
+            crash_id: None,
+            exit_code: None,
+            oom_killed: false,
+            console_lines: vec![
+                "This is a test alert sent from the panel — the server did not crash or go offline."
+                    .to_string(),
+            ],
+            test: true,
         }
     }
 }
@@ -208,6 +239,12 @@ fn discord_embed(payload: &WebhookPayload) -> serde_json::Value {
         _ => 0x57F2_87,
     };
 
+    let title = if payload.test {
+        format!("[TEST] {title}")
+    } else {
+        title
+    };
+
     let mut fields = vec![
         serde_json::json!({
             "name": "Server",
@@ -239,6 +276,13 @@ fn discord_embed(payload: &WebhookPayload) -> serde_json::Value {
             "name": "Crash",
             "value": format!("`#{crash_id}` — see Console → Crashes in the panel"),
             "inline": true,
+        }));
+    }
+    if payload.test {
+        fields.push(serde_json::json!({
+            "name": "Test",
+            "value": "This is a test alert — the server did not crash or go offline.",
+            "inline": false,
         }));
     }
 

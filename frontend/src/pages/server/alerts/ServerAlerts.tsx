@@ -7,6 +7,7 @@ import createWebhook from '@/api/server/webhooks/createWebhook.ts';
 import deleteWebhook from '@/api/server/webhooks/deleteWebhook.ts';
 import getServerAlerts from '@/api/server/webhooks/getServerAlerts.ts';
 import getWebhooks from '@/api/server/webhooks/getWebhooks.ts';
+import testWebhook from '@/api/server/webhooks/testWebhook.ts';
 import { ServerCan } from '@/elements/Can.tsx';
 import ActionIcon from '@/elements/buttons/ActionIcon.tsx';
 import Button from '@/elements/buttons/Button.tsx';
@@ -28,6 +29,25 @@ import { useServerStore } from '@/stores/server.ts';
 
 const ALL_EVENTS = ['server_crashed', 'server_offline', 'server_recovered'] as const;
 type WebhookEvent = (typeof ALL_EVENTS)[number];
+
+type AlertKind = 'crashed' | 'offline' | 'recovered';
+
+const TEST_KINDS: readonly { kind: AlertKind; label: string }[] = [
+  { kind: 'crashed', label: 'Crashed' },
+  { kind: 'offline', label: 'Offline' },
+  { kind: 'recovered', label: 'Recovered' },
+];
+
+function testKindLabel(kind: AlertKind) {
+  switch (kind) {
+    case 'crashed':
+      return 'Crashed';
+    case 'offline':
+      return 'Offline';
+    case 'recovered':
+      return 'Recovered';
+  }
+}
 
 function alertKindLabel(kind: string) {
   switch (kind) {
@@ -56,6 +76,7 @@ export default function ServerAlerts() {
   const [creating, setCreating] = useState(false);
   const [createdSecret, setCreatedSecret] = useState<string | null>(null);
   const [deletingUuid, setDeletingUuid] = useState<string | null>(null);
+  const [testingKey, setTestingKey] = useState<string | null>(null);
 
   const {
     data: webhooks,
@@ -122,6 +143,24 @@ export default function ServerAlerts() {
         invalidate();
       })
       .catch((msg) => addToast(httpErrorToHuman(msg), 'error'));
+  };
+
+  const doTest = async (webhookUuid: string, webhookName: string, kind: AlertKind) => {
+    const key = `${webhookUuid}:${kind}`;
+    setTestingKey(key);
+    await testWebhook(server.uuid, webhookUuid, { kind })
+      .then((result) => {
+        if (result.success) {
+          // TODO(i18n): move into pages.server.alerts.toast.testSent once
+          // translations.ts is edited (new keys need a full-file edit).
+          addToast(`Test ${testKindLabel(kind)} alert sent to ${webhookName}.`, 'success');
+        } else {
+          addToast(result.error ?? `Test ${testKindLabel(kind)} alert failed.`, 'error');
+        }
+        invalidate();
+      })
+      .catch((msg) => addToast(httpErrorToHuman(msg), 'error'))
+      .finally(() => setTestingKey(null));
   };
 
   return (
@@ -238,38 +277,65 @@ export default function ServerAlerts() {
             webhooks.data.map((webhook) => (
               <div
                 key={webhook.uuid}
-                className='flex items-center justify-between gap-3 rounded-md border border-(--mantine-color-default-border) px-3 py-2'
+                className='flex flex-col gap-2 rounded-md border border-(--mantine-color-default-border) px-3 py-2'
               >
-                <div className='min-w-0'>
-                  <Text fw={600} className='truncate'>{webhook.name}</Text>
-                  <Text size='sm' c='dimmed' className='truncate'>
-                    {webhook.kind} · {webhook.url} · {webhook.events.join(', ')}
-                  </Text>
-                  {webhook.failureCount > 0 && (
-                    <Badge size='xs' variant='light' color='red'>
-                      {t('pages.server.alerts.webhooks.failures', { count: webhook.failureCount })}
-                    </Badge>
-                  )}
+                <div className='flex items-center justify-between gap-3'>
+                  <div className='min-w-0'>
+                    <Text fw={600} className='truncate'>{webhook.name}</Text>
+                    <Text size='sm' c='dimmed' className='truncate'>
+                      {webhook.kind} · {webhook.url} · {webhook.events.join(', ')}
+                    </Text>
+                    {webhook.failureCount > 0 && (
+                      <Badge size='xs' variant='light' color='red'>
+                        {t('pages.server.alerts.webhooks.failures', { count: webhook.failureCount })}
+                      </Badge>
+                    )}
+                  </div>
+                  <div className='flex items-center gap-1'>
+                    {!webhook.enabled && (
+                      <Badge size='xs' variant='light' color='gray'>
+                        {t('common.form.disabled', {})}
+                      </Badge>
+                    )}
+                    <ServerCan action='webhooks.delete'>
+                      <Tooltip label={t('common.button.delete', {})}>
+                        <ActionIcon
+                          variant='subtle'
+                          color='red'
+                          aria-label={t('common.button.delete', {})}
+                          onClick={() => setDeletingUuid(webhook.uuid)}
+                        >
+                          <FontAwesomeIcon icon={faTrashCan} />
+                        </ActionIcon>
+                      </Tooltip>
+                    </ServerCan>
+                  </div>
                 </div>
-                <div className='flex items-center gap-1'>
-                  {!webhook.enabled && (
-                    <Badge size='xs' variant='light' color='gray'>
-                      {t('common.form.disabled', {})}
-                    </Badge>
-                  )}
-                  <ServerCan action='webhooks.delete'>
-                    <Tooltip label={t('common.button.delete', {})}>
-                      <ActionIcon
-                        variant='subtle'
-                        color='red'
-                        aria-label={t('common.button.delete', {})}
-                        onClick={() => setDeletingUuid(webhook.uuid)}
-                      >
-                        <FontAwesomeIcon icon={faTrashCan} />
-                      </ActionIcon>
-                    </Tooltip>
-                  </ServerCan>
-                </div>
+                <ServerCan action='webhooks.update'>
+                  <div className='flex flex-wrap items-center gap-1'>
+                    {TEST_KINDS.map(({ kind, label }) => {
+                      const subscribed = webhook.events.includes(`server_${kind}` as WebhookEvent);
+                      const disabledReason = !webhook.enabled
+                        ? 'Webhook is disabled'
+                        : !subscribed
+                          ? `Not subscribed to server.${kind}`
+                          : undefined;
+                      return (
+                        <Button
+                          key={kind}
+                          variant='subtle'
+                          size='xs'
+                          disabled={disabledReason !== undefined || testingKey !== null}
+                          loading={testingKey === `${webhook.uuid}:${kind}`}
+                          title={disabledReason ?? `Send a test ${label.toLowerCase()} alert to this webhook`}
+                          onClick={() => { void doTest(webhook.uuid, webhook.name, kind); }}
+                        >
+                          {t('common.button.test', {})} {label}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </ServerCan>
               </div>
             ))
           )}
