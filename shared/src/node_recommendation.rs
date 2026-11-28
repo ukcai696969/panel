@@ -149,7 +149,7 @@ impl NodeScoreInput {
 }
 
 /// Allocated utilisation of one node, as fetched from the database.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct NodeUsage {
     pub node: Node,
     /// Allocated memory (MB), including memory overhead, suspended servers
@@ -162,6 +162,23 @@ pub struct NodeUsage {
     pub servers: i64,
     /// Allocations on this node that are not assigned to any server.
     pub free_allocations: i64,
+}
+
+impl std::fmt::Debug for NodeUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // `Node` itself has no `Debug` impl (its `Location` and
+        // `Fetchable<BackupConfiguration>` fields don't implement it either),
+        // so identify the node by uuid and name instead of formatting it.
+        f.debug_struct("NodeUsage")
+            .field("node_uuid", &self.node.uuid)
+            .field("node_name", &self.node.name)
+            .field("used_memory", &self.used_memory)
+            .field("used_disk", &self.used_disk)
+            .field("used_cpu", &self.used_cpu)
+            .field("servers", &self.servers)
+            .field("free_allocations", &self.free_allocations)
+            .finish()
+    }
 }
 
 impl NodeUsage {
