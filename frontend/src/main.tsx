@@ -1,4 +1,4 @@
-import { InputWrapper, Loader, mergeThemeOverrides, Tooltip } from '@mantine/core';
+import { InputWrapper, Loader, mergeThemeOverrides, Tooltip, type MantineThemeOverride } from '@mantine/core';
 import { createRoot } from 'react-dom/client';
 import { Extension, ExtensionContext } from 'shared';
 import getIcons from '@/api/getIcons.ts';
@@ -36,7 +36,7 @@ for (const [path, module] of Object.entries({ ...extensionModulesTs, ...extensio
 // primary colour, and clearer component defaults. The light/dark choice
 // itself stays with Mantine (`mantine-color-scheme-value` in localStorage,
 // painted pre-first-paint by themeBoot.js) — see the sidebar toggle.
-const baseTheme = {
+const baseTheme: MantineThemeOverride = {
   primaryColor: 'blue',
   primaryShade: 6,
   defaultRadius: 'md',
