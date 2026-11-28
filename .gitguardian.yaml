@@ -1,0 +1,11 @@
+# GitGuardian configuration (ggshield v2 format).
+# False-positive guard: Drizzle Kit migration snapshot.json files contain
+# deterministic internal fingerprint hashes/UUIDs, not credentials.
+# GitGuardian flagged one as a "Generic High Entropy Secret" in commit e626b75
+# (audit log export + API webhooks). Ignore only these generated snapshot
+# files - nothing else under database/migrations/ is excluded.
+version: 2
+
+secret:
+  ignored_paths:
+    - 'database/migrations/*/snapshot.json'
