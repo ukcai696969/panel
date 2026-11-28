@@ -335,7 +335,7 @@ pub struct CreateWebhookSubscriptionOptions {
     #[schema(min_length = 1, max_length = 2048)]
     pub url: compact_str::CompactString,
     #[garde(skip)]
-    #[schema(skip)]
+    #[schema(ignore)]
     pub secret: EncryptedString,
     #[garde(custom(validate_webhook_events))]
     pub events: Vec<String>,

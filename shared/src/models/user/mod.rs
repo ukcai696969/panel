@@ -303,7 +303,7 @@ impl User {
                 minijinja::context! {
                     user => minijinja::value::Serde(self),
                     reset_link => format!(
-                        "[credential:949d1389-5ba6-4f3d-a5ef-1f732e83f739]",
+                        "{app_url}/auth/reset-password?token={}",
                         urlencoding::encode(token),
                     )
                 },

@@ -756,6 +756,7 @@ pub async fn dispatch_event(state: &State, event: &str, data: serde_json::Value)
     for subscription in subscriptions {
         let state = state.clone();
         let event = event.to_string();
+        let data = data.clone();
 
         tokio::spawn(async move {
             if let Err(err) = deliver_to_subscription(&state, &subscription, &event, data).await {
