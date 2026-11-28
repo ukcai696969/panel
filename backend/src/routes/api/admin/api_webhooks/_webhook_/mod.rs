@@ -288,7 +288,7 @@ mod rotate_secret {
         permissions.has_admin_permission("webhooks.update")?;
 
         let secret = WebhookSubscription::generate_secret();
-        let encrypted = EncryptedString::from_plaintext(&secret, &state.database).await?;
+        let encrypted = EncryptedString::from_plaintext(secret.clone(), &state.database).await?;
 
         webhook.rotate_secret(&state, encrypted).await?;
 

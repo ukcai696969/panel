@@ -120,7 +120,7 @@ mod post {
         let options = CreateWebhookSubscriptionOptions {
             name: data.name,
             url: data.url,
-            secret: EncryptedString::from_plaintext(&secret, &state.database).await?,
+            secret: EncryptedString::from_plaintext(secret.clone(), &state.database).await?,
             events: data.events,
             enabled: data.enabled,
             created_by_uuid: Some(permissions.user_uuid()),
