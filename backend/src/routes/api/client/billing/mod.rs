@@ -150,7 +150,11 @@ mod post_checkout {
     use serde::{Deserialize, Serialize};
     use shared::{
         ApiError, GetState,
-        models::user::GetUser,
+        models::{
+            user::GetUser,
+            user_credit::UserCredit,
+            user_credit_transaction::{UserCreditTransaction, UserCreditTransactionKind},
+        },
         response::{ApiResponse, ApiResponseResult},
     };
     use utoipa::ToSchema;
@@ -221,7 +225,9 @@ mod post_checkout {
         // creation that sets metadata { user_uuid, credits } on the
         // session, so the webhook can credit the right user. The
         // session id returned here is the idempotency reference the
-        // webhook uses.
+        // webhook uses. In test mode the stub also credits the
+        // purchase immediately below (see there): there is no Stripe
+        // Checkout page and no webhook ever fires for a stub session.
         let session = crate::billing::create_checkout_session_stub(
             &app_url,
             data.credits,
@@ -235,6 +241,41 @@ mod post_checkout {
             credits = data.credits,
             "created billing checkout session (stub, no charge made)"
         );
+
+        // STUB ONLY: in test mode there is no Stripe Checkout page and
+        // no webhook ever fires, so a stub purchase would otherwise
+        // never be credited — the user is redirected back to their
+        // billing page and the balance stays 0. Simulate the completed
+        // payment here: credit the purchase now, exactly once per stub
+        // session id (the ledger reference, checked via
+        // `exists_by_reference` — the same idempotency the webhook
+        // uses, so a later webhook for this session would see it as
+        // already credited). When the real Stripe integration replaces
+        // the stub, REMOVE this credit: the webhook credits real
+        // purchases on `checkout.session.completed`, and crediting here
+        // as well would double-credit.
+        if !UserCreditTransaction::exists_by_reference(&state.database, &session.session_id)
+            .await?
+        {
+            let (credit, _) = UserCredit::apply(
+                &state,
+                user.uuid,
+                data.credits,
+                UserCreditTransactionKind::Purchase,
+                None,
+                Some(session.session_id.clone().into()),
+                Some(format!("Test purchase (stub checkout {})", session.session_id).into()),
+            )
+            .await?;
+
+            tracing::info!(
+                user = %user.uuid,
+                session = %session.session_id,
+                credits = data.credits,
+                balance_credits = credit.balance_credits,
+                "credited test purchase from stub checkout (no charge made)"
+            );
+        }
 
         ApiResponse::new_serialized(Response {
             session_id: session.session_id,

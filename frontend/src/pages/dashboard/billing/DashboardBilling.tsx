@@ -15,8 +15,17 @@ export default function DashboardBilling() {
   const [credits, setCredits] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [buying, setBuying] = useState(false);
 
   useEffect(() => {
+    // The stub checkout redirects back here with
+    // ?checkout_session=…; test-mode purchases are credited when the
+    // session is created, so by the time this page loads the balance
+    // already includes them — just say so instead of silently
+    // refreshing.
+    if (new URLSearchParams(window.location.search).get('checkout_session')) {
+      setNotice('Purchase complete — your balance has been updated.');
+    }
     getBilling()
       .then(setBilling)
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
@@ -26,6 +35,9 @@ export default function DashboardBilling() {
   }, []);
 
   const buy = () => {
+    if (buying) {
+      return;
+    }
     const amount = Number.parseInt(credits, 10);
     if (!billing || !Number.isInteger(amount) || amount <= 0) {
       setNotice('Enter how many credits to buy.');
@@ -33,6 +45,7 @@ export default function DashboardBilling() {
     }
     setNotice(null);
     setError(null);
+    setBuying(true);
     createBillingCheckout(amount)
       .then((session) => {
         // The checkout URL is a Stripe Checkout URL in the real
@@ -40,7 +53,10 @@ export default function DashboardBilling() {
         // the server (see backend/src/billing.rs) — no charge is made.
         window.location.href = session.checkout_url;
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
+      .catch((err: unknown) => {
+        setBuying(false);
+        setError(err instanceof Error ? err.message : String(err));
+      });
   };
 
   const pricing = billing?.pricing;
@@ -86,7 +102,7 @@ export default function DashboardBilling() {
                   value={credits}
                   onChange={(e) => setCredits(e.target.value)}
                 />
-                <Button onClick={buy} color='blue'>
+                <Button onClick={buy} color='blue' disabled={buying}>
                   Buy
                 </Button>
               </div>
